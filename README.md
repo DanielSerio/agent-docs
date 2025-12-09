@@ -1,93 +1,92 @@
 # agent-docs
 
-This script is used to generate documentation for AI agents.
+Ship ready-to-share AI agent documentation with a single command. agent-docs turns a simple config plus Markdown templates into a polished `docs/` folder for your team.
 
-## Format
+## Why agent-docs
+- Batteries-included templates for core, specs, impl, tasks, and archive docs
+- Placeholder-driven rendering (`[{section.key}]`) that keeps formatting intact
+- Optional multi-agent prompts via `agent-config` for role-specific guidance
+- Safe defaults (`docs/` output, `agent-docs.config.json` at repo root) with `--dry-run` for previews
+- Bun + TypeScript CLI built for fast local runs and CI pipelines
 
-This should be a CLI application.
+## Quick start
+```bash
+bun install
+bun run index.ts -- init           # or: agent-docs init
+```
 
-### CLI Usage
+What happens:
+1) agent-docs loads `agent-docs.config.json`
+2) Fills placeholders in `template/`
+3) Writes generated docs to `docs/` (or your `--out` path)
 
-The CLI should be used in the root directory of this project. When the `init` command is run, the CLI will look for a `agent-docs.config.json` file in the root directory of the project. If it does not exist, the CLI will display an error message and exit.
+Bootstrap a config (scaffolds `agent-docs.config.json`):
+```bash
+agent-docs --gen-config           # or: bun run index.ts -- --gen-config
+agent-docs --gen-config --force   # overwrite if a config already exists
+```
 
-### Configuration
+## CLI
+```bash
+agent-docs init [options]
+```
+- `-c, --config <path>`: config file (default `agent-docs.config.json`)
+- `-t, --template <path>`: template directory (default `template`)
+- `-o, --out <path>`: output directory (default `docs`)
+- `-d, --dry-run`: preview without writing files
+- `-f, --force`: overwrite an existing output directory
 
-The `agent-docs.config.json` file should have the following structure:
+Examples:
+```bash
+agent-docs init                          # generate with defaults
+agent-docs init --dry-run                # see what would change
+agent-docs init --config my-config.json  # custom config
+agent-docs init --out site/docs --force  # overwrite and emit elsewhere
+```
 
+## Configuration
+Create `agent-docs.config.json` in your repo root:
 ```json
 {
   "project": {
     "name": {
-      "url": "string",
-      "verbose": "string"
+      "url": "https://example.com",
+      "verbose": "Example Project"
     },
-    "version": "string",
+    "version": "1.0.0",
     "description": {
-      "summary": "string",
-      "verbose": "string"
+      "summary": "One-liner here",
+      "verbose": "A longer, human-friendly overview."
     },
     "agent-config": [
-      // optional
-      {
-        "name": "string", //ex. claude
-        "role": "string" //ex. Senior Software Engineer
-      },
-      {
-        "name": "string", //ex. codex
-        "role": "string" //ex. Documentation Writer
-      },
-      {
-        "name": "string", //ex. gemini
-        "role": "string" //ex. Auditor/Reviewer
-      }
-      // ...
+      { "name": "claude", "role": "Senior Software Engineer" },
+      { "name": "codex", "role": "Documentation Writer" }
     ]
   }
 }
 ```
+- `agent-config` is optional. When present, agent-docs generates per-agent prompts and links them from `project.md`.
+- Keep new template placeholders in the `[{section.key}]` format so rendering stays consistent.
 
-#### agent-config
+## Templates
+`template/` is your palette; keep filenames kebab-case.
+- `core/`: stable docs
+- `impl/`, `specs/`, `tasks/`: evolving docs for builds, specs, and task flows
+- `archive/`: retired docs and `SUMMARY-{N}.md` index
+- `AUDIT.md`: current audit snapshot
 
-The `agent-config` array is optional. If it is present, the application will create separate prompt documents for each agent. The `project.md` file will either show the general role (Your Role section) or specific sections for each agent that simply link to the prompt documents. This is conditional on the `agent-config` array being present.
-
-## General Design
-
-using the users config file as well as the `template` directory, the application should generate documentation for the project. The application should fill in the placeholders in the template files with the information from the config file. The application should then save the generated files to the `docs` directory.
-
-### Documentation Types
-
-- **Evolving**: These are documents/directories that are expected to change over time. Examples include implementation, specification, and task documents.
-- **Static**: These are documents that are not expected to change over time. Examples include core documents.
-
-### File Structure
-
-Below is a diagram of this repositories file structure:
-
-```
-  lib/
-    utils/                 # utility functions
-    cli/                   # cli commands
-  template/                # template files
-    archive/               # [EVOLVING] archived feature documentation files
-      SUMMARY-{N}.md       # [EVOLVING] summary of archived feature documentation files
-    core/                  # [STATIC] core documentation files
-    impl/                  # [EVOLVING] implementation template files
-    specs/                 # [EVOLVING] specification template files
-    tasks/                 # [EVOLVING] task template files
-    AUDIT.md               # [EVOLVING] Current audit report file
-  index.ts                 # main application file
+## Project layout
+```text
+index.ts                # CLI entrypoint
+lib/                    # helpers + future CLI modules
+template/               # authoring templates (static + evolving)
+docs/                   # generated output (created on demand)
+tests/                  # fast, colocated coverage
+agent-docs.config.json  # user config (expected at repo root)
 ```
 
-## Suggested Project Structure (code + tooling)
-
-- `index.ts`: thin CLI bootstrap delegating to command handlers.
-- `lib/cli/`: CLI command handlers (e.g., `init.ts`, `generate.ts`) orchestrating parsing, validation, and generation.
-- `lib/config/`: config loader and Zod schemas (`schema.ts`, `loader.ts`) to validate `agent-docs.config.json`.
-- `lib/templates/`: template discovery and rendering (`resolver.ts`, `writer.ts`, `pathing.ts`) plus placeholder replacement helpers.
-- `lib/logging.ts` and `lib/errors.ts`: small logging helpers and typed errors for consistent exit codes.
-- `lib/utils/`: pure, side-effect-free helpers (strings, paths) used across the CLI.
-- `template/`: existing templates; keep new files kebab-case and retain `[{section.key}]` placeholders.
-- `docs/`: generated output (create on demand; usually gitignored).
-- `tests/` or colocated `*.test.ts`: fast unit tests with small fixtures under `tests/fixtures/`.
-- `scripts/`: optional Bun scripts for CI/release helpers.
-- `.eslintrc.*` / `.prettierrc`: lint/format config aligned with `eslint`, `@typescript-eslint/*`, `eslint-config-standard`, and `prettier`.
+## Local development
+- Install deps: `bun install`
+- Run the CLI: `bun run index.ts -- init`
+- (Add soon) Tests: `bun test`
+- Keep imports explicit, TypeScript strict, and avoid default exports in shared utils.

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+
+# agent-docs CLI wrapper script
+# This script allows running the CLI from anywhere by adding it to PATH
+
+# Get the directory where this script is located
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Run the CLI with bun, passing all arguments
+exec bun "$SCRIPT_DIR/index.ts" "$@"

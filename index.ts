@@ -4,6 +4,19 @@ import { Command } from 'commander';
 import { init } from './lib/cli/init.ts';
 import { logError } from './lib/logging.ts';
 import { AgentDocsError } from './lib/errors.ts';
+import { generateConfig } from './lib/config/generate.ts';
+
+// Handle --gen-config before commander parsing to avoid needing a command
+if (process.argv.includes('--gen-config')) {
+  const hasForce = process.argv.includes('--force') || process.argv.includes('-f');
+  try {
+    generateConfig({ force: hasForce });
+    process.exit(0);
+  } catch (error) {
+    logError((error as Error).message);
+    process.exit(1);
+  }
+}
 
 const program = new Command();
 

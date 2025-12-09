@@ -1,13 +1,19 @@
 {
   "project": {
     "name": {
-      "url": "agent-docs",
-      "verbose": "Agent Documentation Generator"
+      "url": "project-name",
+      "verbose": "Project Name"
     },
     "version": "1.0.0",
     "description": {
-      "summary": "CLI tool for generating AI agent documentation",
-      "verbose": "A command-line interface tool that generates structured documentation for AI agents from templates and configuration files. The tool helps teams maintain consistent, high-quality documentation for their AI agent workflows."
-    }
+      "summary": "A brief one-line description of your project",
+      "verbose": "A detailed description of your project, its purpose, and key features"
+    },
+    "agent-config": [
+      {
+        "name": "claude",
+        "role": "Primary development assistant"
+      }
+    ]
   }
 }
