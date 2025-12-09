@@ -1,0 +1,13 @@
+{
+  "project": {
+    "name": {
+      "url": "test-project",
+      "verbose": "Test Project"
+    },
+    "version": "0.1.0",
+    "description": {
+      "summary": "A test project",
+      "verbose": "This is a verbose description for testing"
+    }
+  }
+}
